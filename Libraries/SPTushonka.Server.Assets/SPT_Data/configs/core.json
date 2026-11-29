@@ -1,6 +1,6 @@
 {
   "projectName": "SPT",
-  "compatibleTarkovVersion": "1.3.0.1.48558",
+  "compatibleTarkovVersion": "1.3.5.1.48982",
   "serverName": "SPT Server",
   "profileSaveIntervalSeconds": 60,
   "sptFriendNickname": "SPT",
@@ -298,6 +298,7 @@
   "features": {
     "compressProfile": true,
     "showRealMoneyShopOffers": false,
+    "hideLauncherProfiles": false,
     "chatbotFeatures": {
       "sptFriendGiftsEnabled": true,
       "commandoFeatures": {

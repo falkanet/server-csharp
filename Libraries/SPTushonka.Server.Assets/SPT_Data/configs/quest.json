@@ -118,7 +118,7 @@
     "67af4c1d8c9482eca103e477": { "quests": ["67af4c1cc0e59d55e2010b97"] },
     "6864fcef9809a149400dd2ee": { "quests": ["686404d348e7bb4146002cac"] },
     "639136d68ba6894d155e77cf": { "trader": "54cb50c76803fa8b248b4571", "loyalty": 2 },
-    "68dbf539675bd8efd403ec10": { "target": "68dc00620fae9d3ed5ae617e", "value": 1 },
+    "68dbf539675bd8efd403ec10": { "started": ["67bc86024e7dbc3aa202431b"] },
     "69b052349776545e5a02076a": { "target": "69b297fd9fd8730942edc1f7", "value": 1, "exact": true },
     "69b1ba3074141c146c03f9af": { "target": "69b297fd9fd8730942edc1f7", "value": 2, "exact": true },
     "69b2b0cc0a7db6b331031267": { "target": "69b297fd9fd8730942edc1f7", "value": 3, "exact": true },
@@ -151,8 +151,18 @@
     "68fc085cef27fb1d220085d7": { "quests": ["625d700cc48e6c62a440fab5"] },
     "68f2e2738926b2d0ec025b8e": { "quests": ["625d700cc48e6c62a440fab5"] },
     "68f4d983469a22a0670b5c38": { "quests": ["625d700cc48e6c62a440fab5"] },
-    "6abf70a8e4732bc101051bf2": { "quests": ["6abd0ff5d383d797d602d6c4"] }
+    "6abf70a8e4732bc101051bf2": { "quests": ["6abd0ff5d383d797d602d6c4"] },
+    "6abb99516cdfa16e93028439": { "quests": ["6abb86cddcebb0efbc0fda8f"] }
   },
+  "startedOnUnlockQuests": [
+    "69c27158e350f01390049e77",
+    "69c277f3ea6da9c23e07f8d2",
+    "69c2a2d004de49c8f0055a3d",
+    "6a76457a80a94c0cbf0b07ae",
+    "6a88270efbd24b6243010e6d",
+    "6a884d69d35a46046d0e808a",
+    "6a8852bc184783d23e047902"
+  ],
   "startedWithQuests": {
     "673f348dd3346c21670217e7": "6752f6d83038f7df520c83e8",
     "6a881bcf20dba6e9d70597a3": "6a8819620d25ca7b2908e14d",
@@ -162,7 +172,19 @@
     "6ac4c726a3ea5ab42a074d3a": "6ac4c42976842fabb501d5b8",
     "6abb7e434f0ef29f16066d77": "6abb7e59dcebb0efbc0fda7b",
     "6abb92e1505493a036006ee0": "6abd0ff5d383d797d602d6c4",
-    "6abfafda95e39cdaad0bda27": "6abfae3485f9ebf648025acc"
+    "6abfafda95e39cdaad0bda27": "6abfae3485f9ebf648025acc",
+    "597a171586f77405ba6887d3": "597a0f5686f774273b74f676",
+    "597a160786f77477531d39d2": "597a0f5686f774273b74f676",
+    "5edac34d0bb72a50635c2bfa": "5edab4b1218d181e29451435",
+    "69788d4e963f08d9140bce19": "697878057aa1273126030fb0",
+    "6834254f2f0e2a7eb90b62ef": "683425dd8f5b18d29a05d9d1"
+  },
+  "sharedAssortUnlocks": {
+    "6abfb582eac8c75de80bd930": ["6abbbde75f084d06ce014688"],
+    "6abbbde75f084d06ce014688": ["6abfb582eac8c75de80bd930"]
+  },
+  "questLocationUnlocks": {
+    "69c2a2d004de49c8f0055a3d": "Icebreaker"
   },
   "repeatableQuestTemplateIds": {
     "pmc": {
@@ -377,6 +399,13 @@
     },
     "6abb99516cdfa16e93028439": {
       "name": "Danger Zone",
+      "season": "Halloween",
+      "startTimestamp": 1341615600000,
+      "endTimestamp": "",
+      "yearly": true
+    },
+    "6abbae9ee591db528505e3e9": {
+      "name": "Prototyping",
       "season": "Halloween",
       "startTimestamp": 1341615600000,
       "endTimestamp": "",

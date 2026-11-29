@@ -526,19 +526,37 @@ public class QuestChapterStartTests
     }
 
     [Test]
-    public void GetClientQuests_ArmoredCaseCraftQuest_OpensOnlyAfterMechanicsDialogue()
+    public void GetClientQuests_ArmoredCaseCraftQuest_OfferedWhileMechanicsQuestRuns()
     {
-        // Mechanic's dialogue reply sets 68dc0062 and accepts the quest, which unlocks the Armored case craft
+        // Mechanic only offers the line that accepts this quest while the quest is listed as available
         var craftQuest = new MongoId("68dbf539675bd8efd403ec10");
+        var mechanicQuest = new MongoId("67bc86024e7dbc3aa202431b");
         var sessionId = AddProfile();
         var pmc = _saveServer.GetProfile(sessionId).CharacterData!.PmcData!;
         pmc.TradersInfo![Traders.MECHANIC].LoyaltyLevel = 4;
 
-        Assert.That(_questHelper.GetClientQuests(sessionId).Any(q => q.Id == craftQuest), Is.False, "before the dialogue");
+        Assert.That(_questHelper.GetClientQuests(sessionId).Any(q => q.Id == craftQuest), Is.False, "before Mechanic's quest");
 
-        pmc.Variables![new MongoId("68dc00620fae9d3ed5ae617e")] = 1;
+        AddQuest(sessionId, mechanicQuest, QuestStatusEnum.Started);
 
-        Assert.That(_questHelper.GetClientQuests(sessionId).Any(q => q.Id == craftQuest), Is.True, "after the dialogue");
+        Assert.That(_questHelper.GetClientQuests(sessionId).Single(q => q.Id == craftQuest).SptStatus, Is.EqualTo(QuestStatusEnum.AvailableForStart));
+    }
+
+    [TestCase("656f0f98d80a697f855d34b1", "69c26c07683c9831020018c7", "69c27158e350f01390049e77", QuestStatusEnum.Started)]
+    [TestCase("5a7c2eca46aef81a7ca2145d", "6a880f5d9438980c42076efe", "6a88270efbd24b6243010e6d", QuestStatusEnum.Started)]
+    [TestCase("5a7c2eca46aef81a7ca2145d", "6a88270efbd24b6243010e6d", "6a8814d20d25ca7b2908e13e", QuestStatusEnum.AvailableForStart)]
+    public void GetClientQuests_UnlockedQuest_StartsOnlyWhenConfigured(string trader, string prerequisite, string quest, QuestStatusEnum expected)
+    {
+        var sessionId = AddProfile(new MongoId(prerequisite));
+        var pmc = _saveServer.GetProfile(sessionId).CharacterData!.PmcData!;
+        pmc.TradersInfo![new MongoId(trader)] = new TraderInfo
+        {
+            LoyaltyLevel = 1,
+            Standing = 0,
+            Unlocked = true,
+        };
+
+        Assert.That(_questHelper.GetClientQuests(sessionId).Single(q => q.Id == new MongoId(quest)).SptStatus, Is.EqualTo(expected));
     }
 
     [Test]
@@ -554,6 +572,9 @@ public class QuestChapterStartTests
 
     [TestCase("6ac4c42976842fabb501d5b8", "6ac4c726a3ea5ab42a074d3a")]
     [TestCase("6752f6d83038f7df520c83e8", "673f348dd3346c21670217e7")]
+    [TestCase("5edab4b1218d181e29451435", "5edac34d0bb72a50635c2bfa")]
+    [TestCase("697878057aa1273126030fb0", "69788d4e963f08d9140bce19")]
+    [TestCase("683425dd8f5b18d29a05d9d1", "6834254f2f0e2a7eb90b62ef")]
     public void StartQuestsStartedWith_PartnerAccepted_StartsTheQuest(string accepted, string expected)
     {
         DI.GetInstance().GetService<SeasonalEventService>().ForceSeasonalEvent(SeasonalEventType.Scourge);
@@ -567,6 +588,32 @@ public class QuestChapterStartTests
         Assert.That(started.Single().Status, Is.EqualTo(QuestStatusEnum.Started));
         Assert.That(pmc.GetQuestStatus(new MongoId(expected)), Is.EqualTo(QuestStatusEnum.Started));
         Assert.That(_questHelper.GetNewlyAccessibleQuestsWhenStartingQuest(new MongoId(accepted), sessionId).Any(q => q.Id == new MongoId(expected)), Is.False);
+    }
+
+    [Test]
+    public void StartQuestsStartedWith_ChemicalPartFour_StartsBothBranches()
+    {
+        var chemicalFour = new MongoId("597a0f5686f774273b74f676");
+        var sessionId = AddProfile();
+        var pmc = _saveServer.GetProfile(sessionId).CharacterData!.PmcData!;
+        AddQuest(sessionId, chemicalFour, QuestStatusEnum.Started);
+
+        var started = DI.GetInstance().GetService<StoryProgressHelper>().StartQuestsStartedWith(pmc, chemicalFour);
+
+        Assert.That(
+            started.Select(quest => quest.Id),
+            Is.EquivalentTo(new[] { new MongoId("597a171586f77405ba6887d3"), new MongoId("597a160786f77477531d39d2") })
+        );
+    }
+
+    [TestCase("597a0f5686f774273b74f676", "597a171586f77405ba6887d3", false)]
+    [TestCase("683425dd8f5b18d29a05d9d1", "6834254f2f0e2a7eb90b62ef", false)]
+    [TestCase("5edab4b1218d181e29451435", "5edac34d0bb72a50635c2bfa", true)]
+    public void GetClientQuests_PartnerAlreadyFinished_StartsUnlessFailConditionMet(string partner, string questId, bool expected)
+    {
+        var quest = _questHelper.GetClientQuests(AddProfile(new MongoId(partner))).SingleOrDefault(q => q.Id == new MongoId(questId));
+
+        Assert.That(quest?.SptStatus == QuestStatusEnum.Started, Is.EqualTo(expected));
     }
 
     [TestCase(60, false)]
@@ -697,6 +744,22 @@ public class QuestChapterStartTests
         _questHelper.CompleteQuest(pmc, new CompleteQuestRequestData { QuestId = BlueFireKeep }, sessionId);
 
         Assert.That(pmc.GetQuestStatus(BlueFireSell), Is.EqualTo(QuestStatusEnum.Fail));
+    }
+
+    [Test]
+    public void CompleteQuest_Hangover_UnlocksIcebreaker()
+    {
+        var hangover = new MongoId("69c2a2d004de49c8f0055a3d");
+        var sessionId = AddProfile();
+        AddQuest(sessionId, hangover, QuestStatusEnum.AvailableForFinish);
+        var pmc = _saveServer.GetProfile(sessionId).CharacterData!.PmcData!;
+        pmc.Bonuses = [];
+        pmc.RepeatableQuests = [];
+        pmc.Achievements = [];
+
+        _questHelper.CompleteQuest(pmc, new CompleteQuestRequestData { QuestId = hangover }, sessionId);
+
+        Assert.That(pmc.UnlockedLocations, Does.Contain("Icebreaker"));
     }
 
     [Test]

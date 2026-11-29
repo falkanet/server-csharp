@@ -55,10 +55,29 @@ public record QuestConfig : BaseConfig
     public required Dictionary<MongoId, HiddenVariableGate> HiddenVariableGates { get; set; }
 
     /// <summary>
+    ///     Visible quests that start the moment they unlock instead of waiting at their trader
+    /// </summary>
+    [JsonPropertyName("startedOnUnlockQuests")]
+    public HashSet<MongoId> StartedOnUnlockQuests { get; set; } = [];
+
+    /// <summary>
     ///     Quests that start the moment the player accepts another quest, keyed by the quest that starts
     /// </summary>
     [JsonPropertyName("startedWithQuests")]
     public Dictionary<MongoId, MongoId> StartedWithQuests { get; set; } = [];
+
+    /// <summary>
+    ///     Locations added to the location selection when a quest completes, keyed by the quest
+    /// </summary>
+    [JsonPropertyName("questLocationUnlocks")]
+    public Dictionary<MongoId, string> QuestLocationUnlocks { get; set; } = [];
+
+    /// <summary>
+    ///     Quests whose trader offers other quests also unlock, keyed by the quest an offer is linked to. List both
+    ///     directions, the offer can be linked to either quest
+    /// </summary>
+    [JsonPropertyName("sharedAssortUnlocks")]
+    public Dictionary<MongoId, List<MongoId>> SharedAssortUnlocks { get; set; } = [];
 
     /// <summary>
     ///     Holds repeatable quest template ids for pmc's and scav's
@@ -682,6 +701,10 @@ public record HiddenVariableGate
     /// <summary>Quests that must be completed, the prerequisites live stripped from the wire but still enforces</summary>
     [JsonPropertyName("quests")]
     public List<MongoId>? Quests { get; set; }
+
+    /// <summary>Quests that must be running, for a quest a dialogue only offers during another quest</summary>
+    [JsonPropertyName("started")]
+    public List<MongoId>? Started { get; set; }
 
     /// <summary>Quests of which at least one must be completed, for a quest reached by an old and a new route</summary>
     [JsonPropertyName("anyQuests")]

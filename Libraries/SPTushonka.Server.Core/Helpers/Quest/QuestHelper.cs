@@ -626,6 +626,15 @@ public class QuestHelper(
         questVariableHelper.RecordCompletion(pmcData, completedQuestId, profileChanges);
         var questRewards = questRewardHelper.ApplyQuestReward(pmcData, request.QuestId, newQuestState, sessionId, completeQuestResponse);
 
+        if (questConfig.QuestLocationUnlocks.TryGetValue(completedQuestId, out var unlockedLocation))
+        {
+            pmcData.UnlockedLocations ??= [];
+            if (!pmcData.UnlockedLocations.Contains(unlockedLocation))
+            {
+                pmcData.UnlockedLocations.Add(unlockedLocation);
+            }
+        }
+
         // Check for linked failed + unrestartable quests (only get quests not already failed
         var questsToFail = GetQuestsFromProfileFailedByCompletingQuest(completedQuestId, pmcData);
         questsToFail.AddRange(mainStoryChapterHelper.RunningAlternativesOf(completedQuestId, pmcData).Where(alternative => !questsToFail.Contains(alternative)));
@@ -638,7 +647,13 @@ public class QuestHelper(
         SendSuccessDialogMessageOnQuestComplete(sessionId, pmcData, completedQuestId, questRewards.ToList());
 
         // Add diff of quests before completion vs after for client response
-        var questDelta = GetDeltaQuests(clientQuestsClone!, GetClientQuests(sessionId));
+        var questDelta = GetDeltaQuests(clientQuestsClone!, GetClientQuests(sessionId)).ToList();
+
+        // The client only runs a quest from this response when its template already says Started
+        foreach (var startedQuest in questDelta.Where(quest => quest.SptStatus == QuestStatusEnum.Started))
+        {
+            startedQuest.Status = QuestStatusEnum.Started;
+        }
 
         // Check newly available + failed quests for timegates and add them to profile
         AddTimeLockedQuestsToProfile(pmcData, questDelta, request.QuestId);
@@ -750,6 +765,7 @@ public class QuestHelper(
                     is QuestStatusEnum.Locked
                         or QuestStatusEnum.AvailableForStart
                         or QuestStatusEnum.AvailableAfter
+                    || mainStoryChapterHelper.FailConditionsMet(profile, quest)
                 )
                 {
                     continue;
